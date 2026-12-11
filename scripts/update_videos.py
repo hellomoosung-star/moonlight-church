@@ -7,6 +7,8 @@ GitHub Actions(.github/workflows/update-videos.yml)가 한 시간마다 실행�
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -41,9 +43,22 @@ def fetch(xml_path=None):
     if xml_path:
         root = ET.parse(xml_path).getroot()
     else:
-        req = urllib.request.Request(FEED, headers={"User-Agent": "moonlight-church-site"})
-        with urllib.request.urlopen(req, timeout=30) as res:
-            root = ET.fromstring(res.read())
+        root = None
+        for attempt in range(1, 4):
+            try:
+                req = urllib.request.Request(FEED, headers={"User-Agent": "moonlight-church-site"})
+                with urllib.request.urlopen(req, timeout=30) as res:
+                    root = ET.fromstring(res.read())
+                break
+            except (urllib.error.URLError, TimeoutError, ET.ParseError) as err:
+                print(f"유튜브 피드 읽기 실패 ({attempt}/3): {err}")
+                if attempt < 3:
+                    time.sleep(20 * attempt)
+        if root is None:
+            # 유튜브 피드가 잠깐 404·500을 내는 일이 잦다. 실패로 끝내지 않고
+            # 기존 목록을 그대로 두며, 다음 정시 실행에서 다시 시도한다.
+            print("::warning::유튜브 피드를 읽지 못해 이번에는 목록을 그대로 둡니다.")
+            return []
     items = []
     for e in root.findall("a:entry", NS):
         link = e.find("a:link", NS).get("href", "")
