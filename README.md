@@ -13,6 +13,7 @@
 | `assets/` | 그림과 화면 동작 코드 |
 | `data/videos.json` | 유튜브 최근 영상 목록. 한 시간마다 자동으로 갱신됩니다. |
 | `data/youth.json` | 청소년 설교문 |
+| `youtube-autopilot/` | 새 설교 영상 제목·썸네일·설명글 자동 관리와 A/B 테스트 (사용법은 그 폴더의 README) |
 
 ## 최근 설교 자동 갱신
 

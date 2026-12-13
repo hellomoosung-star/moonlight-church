@@ -13,6 +13,7 @@
 - `assets/js/board.js`: Firebase(Firestore) 게시판. 후기는 누구나, 주보·설교 안내·청소년 설교문은 관리자만 쓴다.
 - `firestore.rules`: 보안 규칙. 고치면 사용자가 Firebase 콘솔의 Firestore → 규칙에 직접 붙여 넣어야 적용된다.
 - `data/videos.json`: `.github/workflows/update-videos.yml`이 한 시간마다 갱신한다. 손으로 고치지 않는다.
+- `youtube-autopilot/`: 새 설교 영상 제목·썸네일·설명글 자동 관리와 A/B 테스트(`.github/workflows/youtube-autopilot.yml`). 기록은 `yt-autopilot-state` 브랜치에 있다. 2026-12-13 이전 영상은 건드리지 않는다.
 
 ## 주보 올리기
 

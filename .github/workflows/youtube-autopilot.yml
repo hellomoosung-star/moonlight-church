@@ -1,0 +1,115 @@
+name: 유튜브 설교 영상 자동 관리
+
+# 새 설교 영상이 올라오면 제미나이가 영상을 보고 제목·썸네일 3쌍과 타임라인 설명글을 만든다.
+# live 모드에서는 A안을 바로 적용하고, 다음 날부터 하루씩 B·C·A·C·A·B로 바꿔 끼운 뒤
+# 썸네일 클릭률이 가장 높은 쌍으로 고정한다. 기본은 dry_run(만들기만 하고 채널은 안 바꿈).
+# 처리 기록·썸네일·백업은 yt-autopilot-state 브랜치에 저장한다(홈페이지 main은 건드리지 않음).
+
+on:
+  schedule:
+    - cron: "7,27,47 3-9 * * 0"   # 주일 낮(한국 12시~19시)에는 20분마다
+    - cron: "37 * * * *"          # 그 밖에는 한 시간마다 (A/B 교체·결과 판정)
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "할 일"
+        type: choice
+        options: [tick, try, restore]
+        default: tick
+      video_id:
+        description: "try·restore 때 영상 ID (예: YrAvoKo8x24)"
+        required: false
+      mode:
+        description: "tick 때 모드 (비우면 저장소 변수 YT_AUTOPILOT_MODE, 없으면 dry_run)"
+        type: choice
+        options: ["", dry_run, live]
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-autopilot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      YT_AUTOPILOT_MODE: ${{ inputs.mode || vars.YT_AUTOPILOT_MODE || 'dry_run' }}
+      YT_START_DATE: ${{ vars.YT_START_DATE }}
+      YT_AB_TEST: ${{ vars.YT_AB_TEST }}
+      THUMB_TEXT_MODE: ${{ vars.THUMB_TEXT_MODE }}
+      GEMINI_TEXT_MODELS: ${{ vars.GEMINI_TEXT_MODELS }}
+      GEMINI_IMAGE_MODELS: ${{ vars.GEMINI_IMAGE_MODELS }}
+      STATE_DIR: ${{ github.workspace }}/.yt-state
+      AUTOPILOT_OUT: ${{ github.workspace }}/.yt-out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 제미나이 키 확인
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY 시크릿이 없습니다. Settings → Secrets and variables → Actions에서 넣어 주세요."
+            exit 1
+          fi
+
+      - name: 처리 기록 불러오기 (yt-autopilot-state 브랜치)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth=1 origin yt-autopilot-state:yt-autopilot-state 2>/dev/null; then
+            git worktree add "$STATE_DIR" yt-autopilot-state
+          else
+            git worktree add --orphan -b yt-autopilot-state "$STATE_DIR"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: youtube-autopilot/requirements.txt
+
+      - name: 준비 (파이썬 패키지, 한글 글꼴)
+        run: |
+          pip install -r youtube-autopilot/requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-nanum fonts-nanum-extra
+
+      - name: 실행
+        working-directory: youtube-autopilot
+        env:
+          ACTION: ${{ inputs.action || 'tick' }}
+          VIDEO_ID: ${{ inputs.video_id }}
+        run: |
+          if [ "$ACTION" = "tick" ]; then
+            python autopilot.py tick
+          else
+            if [ -z "$VIDEO_ID" ]; then echo "::error::영상 ID를 넣어 주세요."; exit 1; fi
+            python autopilot.py "$ACTION" "$VIDEO_ID"
+          fi
+
+      - name: 처리 기록 저장
+        if: always()
+        working-directory: ${{ env.STATE_DIR }}
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "바뀐 기록이 없습니다."
+            exit 0
+          fi
+          git commit -q -m "유튜브 자동 관리 기록 $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin yt-autopilot-state
+
+      - name: 만든 썸네일·제목·설명글 올리기 (Actions 실행 화면의 Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-autopilot-${{ github.run_id }}
+          path: ${{ env.AUTOPILOT_OUT }}
+          if-no-files-found: ignore
+          retention-days: 30
