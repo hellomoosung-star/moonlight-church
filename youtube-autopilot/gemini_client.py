@@ -24,7 +24,7 @@ def explain(err):
     if "api key not valid" in low or "api_key_invalid" in low:
         return "제미나이 API 키가 올바르지 않습니다."
     if "resource_exhausted" in low or "quota" in low or "429" in low:
-        return "제미나이 사용 한도를 넘었거나, 이 모델은 결제가 연결된 키에서만 됩니다."
+        return "제미나이 무료 사용 한도를 넘었습니다(다음 실행에서 다시 시도)."
     if "not found" in low or "404" in low:
         return "이 이름의 모델이 없습니다."
     if "unavailable" in low or "503" in low or "overloaded" in low:

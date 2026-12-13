@@ -31,9 +31,6 @@ PROMPT = """너는 대한예수교장로회 달빛교회(서울 관악구 봉천
    썸네일 문구 규칙:
    - thumb_line1, thumb_line2: 썸네일에 크게 들어갈 두 줄. 한 줄에 공백 포함 4~11자. 제목과 같은 메시지를 더 짧게.
    - thumb_label: 작은 본문 표기. 예: "베드로전서 3:13-22"
-   - image_prompt: 배경 그림을 위한 영어 묘사. 어둡고 영화 같은 실사 장면, 설교의 핵심 이미지 하나.
-     글자·로고·워터마크 금지. 오른쪽 또는 아래쪽에 큰 글씨가 들어갈 어두운 빈 공간을 남긴다.
-     실존 인물, 예수님의 얼굴 정면 묘사는 하지 않는다.
 2) 설명글(description)을 한 개 쓴다. 아래 형식을 지킨다(마크다운 굵게 표시 금지, 꺾쇠 금지, 4500자 이내).
    - 첫 두 문단: 시청자의 고민으로 시작해 오늘 본문이 답하는 내용. 검색어가 자연스럽게 들어가게.
    - "📌 이 영상에서 다루는 핵심 질문" 다음에 질문 3~4개(번호 1. 2. 3.)
@@ -48,7 +45,7 @@ PROMPT = """너는 대한예수교장로회 달빛교회(서울 관악구 봉천
 
 [출력 JSON 형식]
 {{"sermon_title": "설교 제목", "scripture": "베드로전서 3장 13-22절",
-  "pairs": [{{"key": "A", "title": "...", "thumb_line1": "...", "thumb_line2": "...", "thumb_label": "...", "image_prompt": "..."}},
+  "pairs": [{{"key": "A", "title": "...", "thumb_line1": "...", "thumb_line2": "...", "thumb_label": "..."}},
             {{"key": "B", ...}}, {{"key": "C", ...}}],
   "description": "...", "tags": ["...", "..."]}}
 """
@@ -76,7 +73,7 @@ def check(data, duration_s):
             probs.append(f"제목 길이 {len(t)}자: {t}")
         if any(c in t for c in "<>#"):
             probs.append(f"제목에 쓸 수 없는 글자: {t}")
-        for k in ("thumb_line1", "thumb_line2", "image_prompt"):
+        for k in ("thumb_line1", "thumb_line2", "thumb_label"):
             if not p.get(k):
                 probs.append(f"{p.get('key')} {k} 비어 있음")
         for k in ("thumb_line1", "thumb_line2"):

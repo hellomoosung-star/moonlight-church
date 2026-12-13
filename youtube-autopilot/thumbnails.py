@@ -1,26 +1,21 @@
 # -*- coding: utf-8 -*-
-"""제미나이로 1280x720 썸네일을 만든다.
+"""무료 썸네일: 유튜브가 영상에서 자동으로 뽑아 둔 장면 + 코드로 한글 문구를 얹는다.
 
-gemini_checked: 제미나이가 한글 문구까지 그린다 → 다른 모델이 그림 속 글자를 읽어 문구와 똑같은지 확인
-                → 틀리면 제미나이에게 글자 없는 배경만 받아 코드로 한글을 얹는다.
-overlay:        처음부터 제미나이 배경 + 코드 글씨.
+유튜브는 영상마다 장면 3장(maxres1·2·3, 영상의 약 1/4·2/4·3/4 지점)을 공개 주소로 둔다.
+A·B·C에 한 장씩 쓰고, 어둡게 눌러 채널 기존 썸네일처럼 흰 글씨 + 노란 강조 줄을 얹는다.
+그림 생성 모델(유료)은 쓰지 않는다.
 """
 import io
-import json
 import os
-import re
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from google.genai import types
+import requests
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 import config
-from gemini_client import generate
 
 W, H = 1280, 720
 MAX_BYTES = 2 * 1024 * 1024 - 50_000
-
-STYLE = ("YouTube sermon thumbnail for a Korean Reformed church channel. Cinematic, dark, moody, high contrast, "
-         "photorealistic, 16:9. ")
+FRAME_NO = {"A": 2, "B": 1, "C": 3}  # A안에는 영상 한가운데 장면
 
 FONT_PATHS = [
     os.path.join(config.ROOT, "fonts", "thumb.ttf"),  # 원하는 글꼴을 이 이름으로 넣으면 그 글꼴을 쓴다
@@ -41,29 +36,23 @@ def font(size):
     raise RuntimeError("한글 글꼴이 없습니다. 워크플로에서 fonts-nanum을 설치하세요.")
 
 
-def _image_from(res):
-    for cand in res.candidates or []:
-        for part in (cand.content.parts if cand.content else []) or []:
-            if getattr(part, "inline_data", None) and part.inline_data.data:
-                return Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-    return None
-
-
-def _gen_image(prompt):
-    try:
-        cfg = types.GenerateContentConfig(response_modalities=["IMAGE"],
-                                          image_config=types.ImageConfig(aspect_ratio="16:9"))
-    except Exception:  # noqa: BLE001  (오래된 라이브러리)
-        cfg = types.GenerateContentConfig(response_modalities=["IMAGE"])
-    res, model = generate(config.IMAGE_MODELS, prompt, cfg, "썸네일 그림")
-    img = _image_from(res)
-    if img is None:
-        raise RuntimeError(f"{model}가 그림을 돌려주지 않았습니다.")
-    return img, model
+def fetch_frame(video_id, n):
+    """유튜브 자동 장면 n번(1~3). 고화질부터 시도. 못 받으면 None."""
+    for name in (f"maxres{n}", f"sd{n}", f"hq{n}"):
+        try:
+            r = requests.get(f"https://i.ytimg.com/vi/{video_id}/{name}.jpg", timeout=30)
+        except requests.RequestException:
+            continue
+        if r.status_code != 200 or len(r.content) < 3000:
+            continue
+        img = Image.open(io.BytesIO(r.content)).convert("RGB")
+        if img.width >= 400:  # 120x90 '이미지 없음' 그림 거르기
+            return img, name
+    return None, None
 
 
 def fit(img):
-    """가운데를 기준으로 16:9로 자르고 1280x720으로."""
+    """가운데를 기준으로 16:9로 자르고 1280x720으로 (4:3 장면의 위아래 검은 띠도 잘린다)."""
     w, h = img.size
     target = W / H
     if w / h > target:
@@ -75,45 +64,36 @@ def fit(img):
     return img.resize((W, H), Image.LANCZOS)
 
 
-def _norm(s):
-    return re.sub(r"[^0-9A-Za-z가-힣]", "", s or "")
+def plain_background():
+    img = Image.new("RGB", (W, H), (14, 18, 32))
+    d = ImageDraw.Draw(img)
+    for y in range(H):
+        t = y / H
+        d.line([(0, y), (W, y)], fill=(int(14 + 20 * t), int(18 + 14 * t), int(32 + 26 * t)))
+    return img
 
 
-def read_text(img):
-    """그림 속 글자를 다른 모델로 읽는다."""
-    buf = io.BytesIO()
-    img.save(buf, "JPEG", quality=90)
-    cfg = types.GenerateContentConfig(response_mime_type="application/json", temperature=0)
-    parts = [types.Part.from_bytes(data=buf.getvalue(), mime_type="image/jpeg"),
-             types.Part(text='이 그림에 적힌 글자를 보이는 그대로 모두 옮겨 적어라. 고치거나 추측하지 마라. '
-                             '깨지거나 뭉개진 글자는 ?로 적어라. JSON으로: {"text": "..."}')]
-    res, _ = generate(config.TEXT_MODELS, [types.Content(role="user", parts=parts)], cfg, "썸네일 글자 확인")
-    try:
-        return json.loads(res.text).get("text", "")
-    except Exception:  # noqa: BLE001
-        return res.text or ""
-
-
-def text_ok(read, pair):
-    got = _norm(read)
-    want = [_norm(pair["thumb_line1"]), _norm(pair["thumb_line2"])]
-    return "?" not in (read or "") and all(w and w in got for w in want)
+def cinematic(img):
+    """영상 장면을 영화 포스터처럼: 채도·밝기 낮추고 왼쪽을 어둡게."""
+    img = ImageEnhance.Color(img).enhance(0.75)
+    img = ImageEnhance.Brightness(img).enhance(0.8)
+    img = ImageEnhance.Contrast(img).enhance(1.1)
+    return img.filter(ImageFilter.GaussianBlur(1.2))
 
 
 def overlay(bg, pair):
-    """채널 기존 썸네일처럼: 어두운 배경, 위에 작은 본문 표기, 큰 흰 글씨 + 노란 강조 줄."""
+    """어두운 배경, 위에 작은 본문 표기, 큰 흰 글씨 + 노란 강조 줄."""
     img = bg.copy().convert("RGB")
-    # 글씨 쪽(왼쪽)을 어둡게
     shade = Image.new("L", (W, H))
     d = ImageDraw.Draw(shade)
     for x in range(W):
-        d.line([(x, 0), (x, H)], fill=int(205 * max(0.0, 1 - x / (W * 0.85))))
+        d.line([(x, 0), (x, H)], fill=int(215 * max(0.0, 1 - x / (W * 0.9))))
     img = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, shade)
-    img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), 0.15)
+    img = Image.blend(img, Image.new("RGB", (W, H), (0, 0, 0)), 0.2)
     draw = ImageDraw.Draw(img)
 
     label = pair.get("thumb_label", "").strip()
-    x0, y = 70, 90
+    x0, y = 70, 80
     if label:
         f = font(40)
         tw = draw.textlength(label, font=f)
@@ -129,7 +109,7 @@ def overlay(bg, pair):
             break
         size -= 6
     f = font(size)
-    room = H - y - 60
+    room = H - y - 50
     gap = int(size * 1.18)
     y = max(y, y + (room - gap * 2) // 2)
     for text, color in lines:
@@ -147,29 +127,12 @@ def to_jpeg(img):
     raise RuntimeError("썸네일을 2MB 아래로 줄이지 못했습니다.")
 
 
-def make(pair):
+def make(pair, video_id):
     """썸네일 하나. (jpeg_bytes, 정보) 반환."""
-    info = {"key": pair["key"]}
-    if config.THUMB_TEXT_MODE == "gemini_checked":
-        prompt = (STYLE + pair["image_prompt"] + "\n\nAdd large bold Korean text, exactly as written, nothing else:\n"
-                  f'Small yellow label at top-left: "{pair.get("thumb_label", "")}"\n'
-                  f'Big white headline line 1: "{pair["thumb_line1"]}"\n'
-                  f'Big yellow headline line 2: "{pair["thumb_line2"]}"\n'
-                  "Thick black outline around the letters, very readable on a phone. "
-                  "Spell every Korean character exactly. No other words, no logos, no watermark.")
-        try:
-            img, model = _gen_image(prompt)
-            img = fit(img)
-            read = read_text(img)
-            info.update(image_model=model, read_back=read)
-            if text_ok(read, pair):
-                info["text_by"] = "gemini"
-                return to_jpeg(img), info
-            print(f"[썸네일 {pair['key']}] 제미나이 글씨가 문구와 다름 → 코드로 글씨를 얹습니다. 읽힌 글자: {read!r}")
-        except Exception as err:  # noqa: BLE001
-            print(f"[썸네일 {pair['key']}] 글씨 포함 생성 실패: {err}")
-    bg_prompt = (STYLE + pair["image_prompt"] + "\n\nAbsolutely no text, no letters, no logos, no watermark. "
-                 "Keep the left half dark and simple so big text can be placed there.")
-    bg, model = _gen_image(bg_prompt)
-    info.update(image_model=model, text_by="code")
-    return to_jpeg(overlay(fit(bg), pair)), info
+    n = FRAME_NO.get(pair["key"], 2)
+    frame, name = fetch_frame(video_id, n)
+    if frame is None:
+        bg, src = plain_background(), "단색 배경(장면을 못 받음)"
+    else:
+        bg, src = cinematic(fit(frame)), f"영상 장면 {name}"
+    return to_jpeg(overlay(bg, pair)), {"key": pair["key"], "background": src}

@@ -98,7 +98,7 @@ def create(item):
     content = writer.write(item["id"], item["title"], item["description"], item["duration"])
     jpegs, infos = {}, []
     for pair in content["pairs"]:
-        jpg, info = thumbnails.make(pair)
+        jpg, info = thumbnails.make(pair, item["id"])
         jpegs[pair["key"]] = jpg
         infos.append(info)
     content["thumb_info"] = infos
@@ -113,9 +113,8 @@ def write_preview(item, content, jpegs, out):
     lines = [f"## {item['id']} · {item['title']}", "",
              f"영상: https://www.youtube.com/watch?v={item['id']}  ·  글 모델: {content.get('model')}", ""]
     for p, info in zip(content["pairs"], content.get("thumb_info", [])):
-        how = "제미나이가 글씨까지" if info.get("text_by") == "gemini" else "제미나이 배경 + 코드 글씨"
         lines += [f"### {p['key']}안", f"- 제목: {p['title']}", f"- 썸네일 문구: {p['thumb_line1']} / {p['thumb_line2']}",
-                  f"- 썸네일: {p['key']}.jpg ({how}, {info.get('image_model')})", ""]
+                  f"- 썸네일: {p['key']}.jpg ({info.get('background')})", ""]
     lines += ["### 설명글", "```", content["description"], "```", "", "태그: " + ", ".join(content.get("tags", [])), ""]
     md = "\n".join(lines)
     (out / "preview.md").write_text(md, encoding="utf-8")

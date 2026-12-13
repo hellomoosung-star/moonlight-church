@@ -1,6 +1,7 @@
 name: 유튜브 설교 영상 자동 관리
 
-# 새 설교 영상이 올라오면 제미나이가 영상을 보고 제목·썸네일 3쌍과 타임라인 설명글을 만든다.
+# 새 설교 영상이 올라오면 제미나이(무료 한도)가 영상을 보고 제목·썸네일 문구 3쌍과 타임라인 설명글을 만든다.
+# 썸네일은 유튜브가 뽑아 둔 영상 장면에 코드로 한글을 얹어 만든다(그림 생성 모델 안 씀, 무료).
 # live 모드에서는 A안을 바로 적용하고, 다음 날부터 하루씩 B·C·A·C·A·B로 바꿔 끼운 뒤
 # 썸네일 클릭률이 가장 높은 쌍으로 고정한다. 기본은 dry_run(만들기만 하고 채널은 안 바꿈).
 # 처리 기록·썸네일·백업은 yt-autopilot-state 브랜치에 저장한다(홈페이지 main은 건드리지 않음).
@@ -44,9 +45,7 @@ jobs:
       YT_AUTOPILOT_MODE: ${{ inputs.mode || vars.YT_AUTOPILOT_MODE || 'dry_run' }}
       YT_START_DATE: ${{ vars.YT_START_DATE }}
       YT_AB_TEST: ${{ vars.YT_AB_TEST }}
-      THUMB_TEXT_MODE: ${{ vars.THUMB_TEXT_MODE }}
       GEMINI_TEXT_MODELS: ${{ vars.GEMINI_TEXT_MODELS }}
-      GEMINI_IMAGE_MODELS: ${{ vars.GEMINI_IMAGE_MODELS }}
       STATE_DIR: ${{ github.workspace }}/.yt-state
       AUTOPILOT_OUT: ${{ github.workspace }}/.yt-out
     steps:

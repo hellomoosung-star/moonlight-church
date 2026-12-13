@@ -29,16 +29,14 @@ START_DATE = env("YT_START_DATE", "2026-12-13")
 MIN_MINUTES = int(env("YT_MIN_MINUTES", "15"))       # 이보다 짧은 영상은 설교로 보지 않는다
 WAIT_MINUTES = int(env("YT_WAIT_MINUTES", "20"))     # 올린 직후 목사님이 손볼 시간을 준다
 
-# 제미나이 모델 (앞에서부터 시도, 실패하면 다음 모델)
+# 제미나이 글 모델 (앞에서부터 시도, 실패하면 다음 모델). 모두 무료 한도가 있는 모델이다.
+# 결제를 연결하지 않은 API 키를 쓰면 한도를 넘어도 돈이 나가지 않고, 그날 실행만 실패했다가 다음 실행에서 다시 시도한다.
 TEXT_MODELS = [m.strip() for m in env(
-    "GEMINI_TEXT_MODELS", "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash").split(",") if m.strip()]
-IMAGE_MODELS = [m.strip() for m in env(
-    "GEMINI_IMAGE_MODELS", "gemini-3.1-flash-image,gemini-nano-banana-3,gemini-3.1-flash-lite-image").split(",") if m.strip()]
+    "GEMINI_TEXT_MODELS", "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
 VIDEO_FPS = float(env("GEMINI_VIDEO_FPS", "0.1"))    # 설교 영상은 화면 변화가 적어 10초에 한 장이면 충분
 
-# 썸네일 글씨: gemini_checked = 제미나이가 글씨까지 그리고, 다른 모델이 읽어서 틀리면 코드로 글씨를 얹는다
-#             overlay        = 제미나이는 배경 그림만, 글씨는 항상 코드로 얹는다
-THUMB_TEXT_MODE = env("THUMB_TEXT_MODE", "gemini_checked")
+# 썸네일 배경: 유튜브가 영상에서 자동으로 뽑아 두는 장면 3장(영상의 약 1/4, 2/4, 3/4 지점)을 A·B·C에 하나씩 쓴다.
+# 그림 생성 모델은 쓰지 않는다(무료). 장면을 못 받으면 어두운 단색 디자인으로 만든다.
 
 # A/B 테스트
 AB_ENABLED = env("YT_AB_TEST", "on") != "off"
