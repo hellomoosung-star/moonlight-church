@@ -47,7 +47,7 @@ jobs:
       YT_AB_TEST: ${{ vars.YT_AB_TEST }}
       GEMINI_TEXT_MODELS: ${{ vars.GEMINI_TEXT_MODELS }}
       STATE_DIR: ${{ github.workspace }}/.yt-state
-      AUTOPILOT_OUT: ${{ github.workspace }}/.yt-out
+      AUTOPILOT_OUT: ${{ github.workspace }}/yt-out
     steps:
       - uses: actions/checkout@v4
 
@@ -122,4 +122,5 @@ jobs:
           name: youtube-autopilot-${{ github.run_id }}
           path: ${{ env.AUTOPILOT_OUT }}
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 30
