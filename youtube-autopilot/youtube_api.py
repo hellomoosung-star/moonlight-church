@@ -86,6 +86,18 @@ def rss_videos():
     return []
 
 
+def my_channel():
+    """토큰이 연결된 채널 (id, 이름). 달빛교회가 아니면 오류."""
+    res = _check(requests.get(f"{DATA}/channels", params={"part": "snippet", "mine": "true"},
+                              headers=_h(), timeout=30), "채널 정보 읽기")
+    items = res.json().get("items", [])
+    if not items:
+        raise RuntimeError("로그인한 계정에 유튜브 채널이 없습니다. 달빛교회 채널을 고른 계정으로 토큰을 다시 받아 주세요.")
+    if items[0]["id"] != config.CHANNEL_ID:
+        raise RuntimeError(f"로그인한 채널({items[0]['snippet']['title']})이 달빛교회 채널이 아닙니다. 토큰을 다시 받아 주세요.")
+    return items[0]["id"], items[0]["snippet"]["title"]
+
+
 def uploads_playlist_videos(max_items=15):
     """로그인한 채널의 업로드 목록 (비공개·예약 영상 포함). 1단위."""
     res = _check(requests.get(f"{DATA}/channels", params={"part": "contentDetails", "mine": "true"},

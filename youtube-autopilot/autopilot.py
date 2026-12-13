@@ -289,6 +289,8 @@ def try_one(vid):
     """시험: 지정한 영상으로 결과물만 만든다. 채널은 바꾸지 않고 기록도 남기지 않는다."""
     item = {"id": vid, "title": "", "description": "", "published": "", "duration": 0}
     if yt.has_oauth():
+        cid, cname = yt.my_channel()
+        summary(f"- 유튜브 연결 확인: {cname} ({cid})")
         v = yt.get_videos([vid])[0]
         item.update(title=v["snippet"]["title"], description=v["snippet"].get("description", ""),
                     duration=yt.duration_seconds(v["contentDetails"].get("duration")))
