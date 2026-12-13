@@ -52,13 +52,21 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: 제미나이 키 확인
+        id: key
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            # 키를 넣기 전에는 예약 실행이 실패 알림을 보내지 않도록 조용히 건너뛴다
+            echo "::notice::GEMINI_API_KEY 시크릿이 아직 없어 이번 실행은 건너뜁니다."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
             echo "::error::GEMINI_API_KEY 시크릿이 없습니다. Settings → Secrets and variables → Actions에서 넣어 주세요."
             exit 1
           fi
 
       - name: 처리 기록 불러오기 (yt-autopilot-state 브랜치)
+        if: steps.key.outputs.ok == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -69,17 +77,20 @@ jobs:
           fi
 
       - uses: actions/setup-python@v5
+        if: steps.key.outputs.ok == 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: youtube-autopilot/requirements.txt
 
       - name: 준비 (파이썬 패키지, 한글 글꼴)
+        if: steps.key.outputs.ok == 'true'
         run: |
           pip install -r youtube-autopilot/requirements.txt
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-nanum fonts-nanum-extra
 
       - name: 실행
+        if: steps.key.outputs.ok == 'true'
         working-directory: youtube-autopilot
         env:
           ACTION: ${{ inputs.action || 'tick' }}
@@ -93,7 +104,7 @@ jobs:
           fi
 
       - name: 처리 기록 저장
-        if: always()
+        if: always() && steps.key.outputs.ok == 'true'
         working-directory: ${{ env.STATE_DIR }}
         run: |
           git add -A
@@ -105,7 +116,7 @@ jobs:
           git push -q origin yt-autopilot-state
 
       - name: 만든 썸네일·제목·설명글 올리기 (Actions 실행 화면의 Artifacts)
-        if: always()
+        if: always() && steps.key.outputs.ok == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: youtube-autopilot-${{ github.run_id }}
