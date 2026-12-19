@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-20",
+    "title": "주일 예배 주보",
+    "pages": [
+      "bulletins/2026-12-20-1.png",
+      "bulletins/2026-12-20-2.png"
+    ],
+    "text": "data/bulletin-text/2026-12-20.json"
+  },
+  {
     "date": "2026-12-13",
     "title": "주일 예배 주보",
     "pages": [
