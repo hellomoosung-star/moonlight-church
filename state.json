@@ -2,7 +2,7 @@
  "videos": {
   "mopjkxr9Bpg": {
    "id": "mopjkxr9Bpg",
-   "status": "testing",
+   "status": "waiting_result",
    "published": "2026-12-13T03:41:14Z",
    "processed_at": "2026-12-13T08:44:20Z",
    "model": "gemini-4-hydrogen",
@@ -62,8 +62,8 @@
    ],
    "day0": "2026-12-13",
    "errors": 0,
-   "current": "B",
-   "current_title": "세상이 흔들어도 그리스도 안에 있는 자를 해할 자가 없다 | 베드로전서 3장 13-22절 설교",
+   "current": "A",
+   "current_title": "나만 다른 길 가는 것 같아 불안할 때 누구의 말을 들을 것인가 | 베드로전서 3장 13-22절 설교",
    "log": [
     {
      "at": "2026-12-13T08:44:22Z",
@@ -92,12 +92,16 @@
     {
      "at": "2026-12-19T08:32:03Z",
      "arm": "B"
+    },
+    {
+     "at": "2026-12-20T09:16:06Z",
+     "arm": "A"
     }
    ]
   },
   "wKzub7U6Dvs": {
    "id": "wKzub7U6Dvs",
-   "status": "testing",
+   "status": "manual",
    "published": "2026-12-20T03:39:55Z",
    "processed_at": "2026-12-20T07:05:58Z",
    "model": "gemini-3.8-flash",
