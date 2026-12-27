@@ -65,7 +65,6 @@ a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:14px}
 @keyframes posefade{0%{opacity:0}5%,30%{opacity:1}36%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.pose{animation-name:posefade}.friend{transition:none}.friend:hover{transform:none}.scene,.twinkle,.petal,.float,.idle{animation:none}.hi{animation:none;opacity:1}.hi2{display:none}.card,.card img,.friend img{transition:none}.card:hover,.card:hover img,.friend:hover img{transform:none}}
 @media (max-width:760px){.float{display:none}}
-@media (min-width:1100px){.cards .card{padding:16px 8px 22px!important}.cards .card>div:nth-of-type(2){font-size:14px!important}}
 .scenes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .scene.wide{grid-column:span 2}
 .scene.wide img{height:100%}
@@ -79,10 +78,11 @@ a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:14px}
 .scene:hover img{transform:translateY(-6px)}
 @media (prefers-reduced-motion:reduce){.scene img{transition:none}.scene:hover img{transform:none}}
 .nav-x{display:inline}
-@media (max-width:640px){.nav{flex-wrap:nowrap!important;gap:0!important;justify-content:space-between;width:calc(100% + 32px);margin:0 -16px;font-size:3.1vw!important}.nav a{padding:10px .7vw!important;white-space:nowrap}.nav-x{display:none}}
+@media (max-width:640px){.nav{flex-wrap:nowrap!important;gap:0!important;justify-content:space-between;width:calc(100% + 32px);margin:0 -16px;font-size:3.25vw!important}.nav a{padding:10px 1.2vw!important;white-space:nowrap}.nav-x{display:none}}
 @media (max-width:600px){
 .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0 16px!important}
 .cards .card{padding:8px 8px 14px!important;border-radius:22px!important}
+.cards .card:last-child{grid-column:span 2}
 .cards .card img{width:64px!important;height:64px!important}
 .cards .card>div:nth-of-type(1){font-size:17px!important;margin-top:0!important}
 .cards .card>div:nth-of-type(2){font-size:13px!important;line-height:1.5!important;margin-top:4px!important}
@@ -137,7 +137,6 @@ a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:14px}
         <a href="about.html">교회소개</a>
         <a href="worship.html">예배안내</a>
         <a href="sermon.html">말씀과 설교</a>
-        <a href="bible.html">성경읽기</a>
         <a href="news.html">소식과 나눔</a>
         <a href="newcomer.html">새가족<span class="nav-x">안내</span></a>
       </nav>
@@ -157,18 +156,12 @@ a:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px;border-radius:14px}
   </div>
 
   <!-- 바로가기 카드 -->
-  <div style="position:relative;z-index:6;max-width:1220px;margin:-130px auto 0;padding:0 32px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:18px" class="cards">
+  <div style="position:relative;z-index:6;max-width:1220px;margin:-130px auto 0;padding:0 32px;box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:18px" class="cards">
     <a class="card" id="worship" href="worship.html" style="text-decoration:none;display:block;background:#FEF7E8;border-radius:30px;padding:16px 18px 22px;text-align:center;box-shadow:0 8px 0 rgba(90,60,30,.12)">
       <img src="assets/img/icon-bible.jpg" alt="" style="width:96px;height:96px;display:block;margin:0 auto;mix-blend-mode:multiply">
       <div style="margin-top:4px;font-weight:900;font-size:21px">주일예배</div>
       <div style="margin-top:6px;font-size:15px;line-height:1.55;color:#6B5340">매주 주일 오전 11시 30분<br>함께 모여 드리는 예배</div>
       <div style="margin-top:12px;font-weight:700;font-size:15px;color:#1F5FA8">시간과 장소 안내 →</div>
-    </a>
-    <a class="card" id="bible" href="bible.html" style="text-decoration:none;display:block;background:#FEF7E8;border-radius:30px;padding:16px 18px 22px;text-align:center;box-shadow:0 8px 0 rgba(90,60,30,.12)">
-      <img src="assets/img/icon-moon.svg" alt="" style="width:96px;height:96px;display:block;margin:0 auto">
-      <div style="margin-top:4px;font-weight:900;font-size:21px">성경읽기</div>
-      <div style="margin-top:6px;font-size:15px;line-height:1.55;color:#6B5340">하루 한 장, 5분이면<br>달이 차오릅니다</div>
-      <div style="margin-top:12px;font-weight:700;font-size:15px;color:#1F5FA8">오늘의 한 장 →</div>
     </a>
     <a class="card" id="word" href="sermon.html" style="text-decoration:none;display:block;background:#FEF7E8;border-radius:30px;padding:16px 18px 22px;text-align:center;box-shadow:0 8px 0 rgba(90,60,30,.12)">
       <img src="assets/img/icon-leaf.jpg" alt="" style="width:96px;height:96px;display:block;margin:0 auto;mix-blend-mode:multiply">

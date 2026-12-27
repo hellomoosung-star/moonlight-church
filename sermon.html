@@ -82,8 +82,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F5FA8;outline-offset:3p
 .ybody p.q{background:#FFFDF6;border-radius:18px;padding:16px 20px;line-height:1.85;color:#22428F;font-weight:500}
 .yclose{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid #1F5FA8;background:#FFFFFF;color:#1F5FA8;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
 .yend{border-top:2px solid #F1E4C8}
+.bible-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:0 0 28px;padding:24px 28px;border-radius:30px;background:linear-gradient(#1A2150,#34438A);color:#F3F4FF;text-decoration:none;box-shadow:0 8px 0 rgba(20,40,90,.22)}
+.bible-go img{flex:none;width:84px;height:84px}
+.bible-t{flex:999 1 200px;min-width:0}.bible-t span{display:block}
+.bible-k{font-family:'Gaegu',sans-serif;font-weight:700;font-size:20px;color:#FFE08A}
+.bible-h{font-family:'Gaegu',sans-serif;font-weight:700;font-size:clamp(29px,4vw,42px);line-height:1.2}
+.bible-p{margin-top:6px;font-size:16px;line-height:1.7}
+.bible-b{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:#FFE08A;color:#1C2450;font-weight:900;font-size:16px}
+@media (max-width:600px){.bible-go{padding:20px}.bible-go img{width:64px;height:64px}}
 .nav-x{display:inline}
-@media (max-width:640px){.nav{flex-wrap:nowrap!important;gap:0!important;justify-content:space-between;width:calc(100% + 32px);margin:0 -16px;font-size:3.1vw!important}.nav a{padding:10px .7vw!important;white-space:nowrap}.nav-x{display:none}}
+@media (max-width:640px){.nav{flex-wrap:nowrap!important;gap:0!important;justify-content:space-between;width:calc(100% + 32px);margin:0 -16px;font-size:3.25vw!important}.nav a{padding:10px 1.2vw!important;white-space:nowrap}.nav-x{display:none}}
 </style>
 <link rel="stylesheet" href="assets/css/board.css?v=20261121a">
 </head>
@@ -101,7 +109,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F5FA8;outline-offset:3p
         <a href="about.html">교회소개</a>
         <a href="worship.html">예배안내</a>
         <a href="sermon.html" aria-current="page" style="background:#FFFFFF;color:#1F5FA8;text-shadow:none">말씀과 설교</a>
-        <a href="bible.html">성경읽기</a>
         <a href="news.html">소식과 나눔</a>
         <a href="newcomer.html">새가족<span class="nav-x">안내</span></a>
       </nav>
@@ -109,12 +116,19 @@ a:focus-visible,button:focus-visible{outline:3px solid #1F5FA8;outline-offset:3p
     <div style="position:relative;max-width:1240px;margin:0 auto;padding:34px 32px 74px;box-sizing:border-box;text-align:center;color:#FFFFFF">
       <div style="font-family:'Gaegu',sans-serif;font-weight:700;font-size:22px;text-shadow:0 1px 6px rgba(20,60,120,.5)">☾ 말씀과 설교</div>
       <h1 style="margin:4px 0 0;font-family:'Gaegu',sans-serif;font-weight:700;font-size:clamp(44px,5.4vw,68px);line-height:1.15;text-shadow:0 3px 0 rgba(24,80,150,.45),0 0 24px rgba(24,80,150,.35)">이번 주 말씀</h1>
-      <p style="margin:12px auto 0;max-width:34em;font-size:18px;font-weight:500;line-height:1.7;text-shadow:0 1px 8px rgba(20,60,120,.65)">주일 설교와 짧은 말씀, 청소년 설교문을 한곳에서 만나요</p>
+      <p style="margin:12px auto 0;max-width:34em;font-size:18px;font-weight:500;line-height:1.7;text-shadow:0 1px 8px rgba(20,60,120,.65)">하루 한 장 성경읽기와 주일 설교, 청소년 설교문을 한곳에서 만나요</p>
     </div>
     <svg aria-hidden="true" viewBox="0 0 1280 40" preserveAspectRatio="none" style="position:absolute;left:0;bottom:-1px;display:block;width:100%;height:34px"><path d="M0 40 L0 22 C80 6 160 30 240 18 C330 4 420 30 520 20 C620 8 700 32 800 20 C900 6 990 30 1080 18 C1160 8 1220 26 1280 16 L1280 40 Z" fill="#FEF7E8"/></svg>
   </div>
 
   <div style="max-width:1080px;margin:0 auto;padding:48px 32px 0;box-sizing:border-box">
+
+    <!-- 하루 한 장 성경읽기: bible.html 로 들어가는 칸 -->
+    <a id="bible" class="bible-go" href="bible.html">
+      <img src="assets/img/icon-moon.svg" alt="" width="96" height="96">
+      <span class="bible-t"><span class="bible-k">☾ 달빛교회 2027 성경읽기</span><span class="bible-h">하루에 5분만 읽으면 됩니다!</span><span class="bible-p">창조에서 새 창조까지, 월요일부터 금요일까지 하루 한 장. 읽을 때마다 달이 차오릅니다.</span></span>
+      <span class="bible-b">오늘의 한 장 펴기 →</span>
+    </a>
 
     <!-- 설교 안내: 관리자가 올린 글이 여기 먼저 나오고, 그 아래에 기존 안내가 이어집니다 -->
     <details class="b-admin" data-admin hidden style="margin:0 0 18px">

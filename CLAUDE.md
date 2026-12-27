@@ -8,7 +8,7 @@
 ## 구조
 
 - `index.html` 첫 화면, `about.html` 교회소개, `worship.html` 예배안내·오시는 길, `newcomer.html` 새가족 안내(자주 묻는 질문), `sermon.html` 말씀과 설교, `news.html` 소식과 나눔(주보·후기)
-- `bible.html` 하루 한 장 성경읽기(2027-01-03 시작, 52주). 읽을 장과 해설은 이 파일의 `<script id="data">`에 있다. 체크 기록은 방문자 기기의 localStorage(`dalbit-bible-2027`)에만 저장한다. 키 이름과 `M27-` 번호 형식, 주·장 순서를 바꾸면 교인들의 기록이 어긋난다.
+- `bible.html` 하루 한 장 성경읽기(2027-01-03 시작, 52주). 주 메뉴에는 넣지 않고 `sermon.html` 맨 위 칸에서 들어간다(목사님 결정). 읽을 장과 해설은 이 파일의 `<script id="data">`에 있다. 체크 기록은 방문자 기기의 localStorage(`dalbit-bible-2027`)에만 저장한다. 키 이름과 `M27-` 번호 형식, 주·장 순서를 바꾸면 교인들의 기록이 어긋난다.
 - 스타일은 각 페이지 `<style>`과 인라인 `style`에 있다. 게시판 공통 모양만 `assets/css/board.css`.
 - `assets/js/site.js`: 복사·펼치기 버튼, 유튜브 목록, 청소년 설교문(`data/youth.json`)
 - `assets/js/board.js`: Firebase(Firestore) 게시판. 후기는 누구나, 주보·설교 안내·청소년 설교문은 관리자만 쓴다.
