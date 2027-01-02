@@ -196,7 +196,7 @@
   },
   "1pPsa3TaUsc": {
    "id": "1pPsa3TaUsc",
-   "status": "testing",
+   "status": "waiting_result",
    "published": "2026-12-27T03:34:35Z",
    "processed_at": "2026-12-27T04:45:58Z",
    "model": "gemini-4-hydrogen",
@@ -256,8 +256,8 @@
    ],
    "day0": "2026-12-26",
    "errors": 0,
-   "current": "B",
-   "current_title": "고난과 흔들림 속에서도 주님은 연약한 지체를 버리지 않으십니다 | 베드로전서 4장 12-19절 설교",
+   "current": "A",
+   "current_title": "신앙 때문에 말로 상처받고 비난받을 때, 하나님은 왜 안 도와주실까 | 베드로전서 4장 12-19절 설교",
    "log": [
     {
      "at": "2026-12-27T04:46:01Z",
@@ -286,6 +286,10 @@
     {
      "at": "2027-01-01T11:46:13Z",
      "arm": "B"
+    },
+    {
+     "at": "2027-01-02T08:28:39Z",
+     "arm": "A"
     }
    ]
   }
